@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -101,8 +101,16 @@ export default function UpdateForm({
   );
 
   const [noticeDate, setNoticeDate] = useState(
-    initialUpdate?.noticeDate ?? getTodayDateString()
+    initialUpdate?.noticeDate ?? ""
   );
+
+  // Set the current date after the component mounts to avoid
+  // evaluating new Date() during Next.js prerendering.
+  useEffect(() => {
+    if (!initialUpdate?.noticeDate) {
+      setNoticeDate(getTodayDateString());
+    }
+  }, [initialUpdate?.noticeDate]);
 
   const [expiryDate, setExpiryDate] = useState(
     initialUpdate?.expiryDate ?? ""

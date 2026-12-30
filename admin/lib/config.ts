@@ -1,5 +1,4 @@
-const RAW_API_URL =
-  process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
+const RAW_API_URL = "https://xavier-insight-1.onrender.com/";
 
 const RAW_CONSUMER_URL =
   process.env.NEXT_PUBLIC_CONSUMER_URL || "http://localhost:3000";

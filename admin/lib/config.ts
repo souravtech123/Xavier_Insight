@@ -1,7 +1,7 @@
 const RAW_API_URL = "https://xavier-insight-1.onrender.com/";
 
 const RAW_CONSUMER_URL =
-  process.env.NEXT_PUBLIC_CONSUMER_URL || "http://localhost:3000";
+  process.env.NEXT_PUBLIC_CONSUMER_URL || "https://xavier-insight.vercel.app/";
 
 /**
  * Single place to configure Backend API & Consumer Site URLs for Admin Studio.

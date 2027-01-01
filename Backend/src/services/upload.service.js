@@ -2,7 +2,12 @@ const fs = require("node:fs");
 const path = require("node:path");
 const crypto = require("node:crypto");
 const { DATA_URL_EXT, MIME_TYPES, MAX_UPLOAD_BYTES } = require("../config/constants");
+const { env } = require("../config/env");
 const { createHttpError } = require("../utils/errors");
+const {
+  isCloudinaryConfigured,
+  uploadDataUrlToCloudinary,
+} = require("./cloudinary.service");
 
 function resolveUploadFile(uploadsDir, urlPath) {
   const relPath = decodeURIComponent(urlPath.replace(/^\/uploads\/?/, ""));
@@ -30,7 +35,7 @@ function resolveUploadFile(uploadsDir, urlPath) {
   return { filePath: resolvedTarget, contentType };
 }
 
-function saveBase64Upload(body, uploadsDir) {
+function parseBase64Upload(body) {
   if (!body || typeof body.dataUrl !== "string") {
     throw createHttpError(400, "Image dataUrl is required.");
   }
@@ -57,7 +62,6 @@ function saveBase64Upload(body, uploadsDir) {
     throw createHttpError(413, "Image exceeds 8MB limit.");
   }
 
-  fs.mkdirSync(uploadsDir, { recursive: true });
   const baseName =
     String(body.filename || "trip-image")
       .replace(/\.[^/.]+$/, "")
@@ -66,12 +70,46 @@ function saveBase64Upload(body, uploadsDir) {
       .replace(/^-+|-+$/g, "")
       .slice(0, 40) || "trip";
 
-  const uniqueName = `${Date.now()}-${crypto.randomBytes(4).toString("hex")}-${baseName}${ext}`;
+  const stem = `${Date.now()}-${crypto.randomBytes(4).toString("hex")}-${baseName}`;
+  const uniqueName = `${stem}${ext}`;
+
+  return {
+    dataUrl: body.dataUrl,
+    buffer,
+    stem,
+    uniqueName,
+  };
+}
+
+/**
+ * Saves an uploaded base64 file to Cloudinary when configured, or falls back to local disk.
+ */
+async function saveBase64Upload(body, uploadsDir, options = {}) {
+  const { dataUrl, buffer, stem, uniqueName } = parseBase64Upload(body);
+  const cloudinaryConfig = options.cloudinaryConfig || env.cloudinary;
+
+  if (isCloudinaryConfigured(cloudinaryConfig)) {
+    const uploaded = await uploadDataUrlToCloudinary({
+      dataUrl,
+      publicId: stem,
+      config: cloudinaryConfig,
+      fetchImpl: options.fetchImpl,
+    });
+    return {
+      filename: uniqueName,
+      url: uploaded.url,
+      publicId: uploaded.publicId,
+      provider: "cloudinary",
+    };
+  }
+
+  fs.mkdirSync(uploadsDir, { recursive: true });
   fs.writeFileSync(path.join(uploadsDir, uniqueName), buffer);
 
   return {
     filename: uniqueName,
     url: `/uploads/${uniqueName}`,
+    provider: "local",
   };
 }
 

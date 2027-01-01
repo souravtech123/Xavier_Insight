@@ -10,8 +10,8 @@ function createUploadController({ uploadsDir }) {
       fs.createReadStream(filePath).pipe(res);
     },
 
-    uploadFile(req, res) {
-      const uploaded = saveBase64Upload(req.body, uploadsDir);
+    async uploadFile(req, res) {
+      const uploaded = await saveBase64Upload(req.body, uploadsDir);
       res.status(201).json(uploaded);
     },
   };

@@ -23,10 +23,31 @@ function loadEnvFile(envPath) {
   }
 }
 
+function parseCloudinaryUrl(rawUrl) {
+  if (!rawUrl || typeof rawUrl !== "string") {
+    return { cloudName: "", apiKey: "", apiSecret: "" };
+  }
+  try {
+    const parsed = new URL(rawUrl.trim());
+    if (parsed.protocol !== "cloudinary:") {
+      return { cloudName: "", apiKey: "", apiSecret: "" };
+    }
+    return {
+      cloudName: decodeURIComponent(parsed.hostname || ""),
+      apiKey: decodeURIComponent(parsed.username || ""),
+      apiSecret: decodeURIComponent(parsed.password || ""),
+    };
+  } catch {
+    return { cloudName: "", apiKey: "", apiSecret: "" };
+  }
+}
+
 const backendRoot = path.resolve(__dirname, "..", "..");
 const projectRoot = path.resolve(backendRoot, "..");
 
 loadEnvFile(path.join(backendRoot, ".env"));
+
+const parsedCloudinary = parseCloudinaryUrl(process.env.CLOUDINARY_URL);
 
 const env = {
   backendRoot,
@@ -47,6 +68,12 @@ const env = {
   uploadsDir: process.env.UPLOADS_DIR
     ? path.resolve(backendRoot, process.env.UPLOADS_DIR)
     : path.join(projectRoot, "uploads"),
+  cloudinary: {
+    cloudName: process.env.CLOUDINARY_CLOUD_NAME || parsedCloudinary.cloudName || "",
+    apiKey: process.env.CLOUDINARY_API_KEY || parsedCloudinary.apiKey || "",
+    apiSecret: process.env.CLOUDINARY_API_SECRET || parsedCloudinary.apiSecret || "",
+    folder: process.env.CLOUDINARY_FOLDER || "xavier-insight",
+  },
 };
 
-module.exports = { env, loadEnvFile };
+module.exports = { env, loadEnvFile, parseCloudinaryUrl };

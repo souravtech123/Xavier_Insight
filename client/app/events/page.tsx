@@ -449,13 +449,6 @@ export default function EventsListingPage() {
           </p>
         </div>
       </section>
-
-      {/* Footer Label */}
-      <footer className="relative mx-auto max-w-7xl border-t border-[#EADFD5] px-6 py-7 md:px-12">
-        <p className="text-center text-[10px] font-semibold tracking-[0.2em] text-[#9A887A]">
-          SOCIAL INSIGHT · CAMPUS LIFE · TRIPS · EXPERIENCES
-        </p>
-      </footer>
     </main>
   );
 }

@@ -965,13 +965,6 @@ export default function EventDetailLoader({
             </Link>
           </div>
         </section>
-
-        {/* Footer */}
-        <footer className="mt-12 border-t border-[#EADFD5] py-6">
-          <p className="text-center text-[10px] font-semibold tracking-[0.2em] text-[#9A887A]">
-            SOCIAL INSIGHT · CAMPUS LIFE · TRIPS · EXPERIENCES
-          </p>
-        </footer>
       </div>
 
       {/* Lightbox */}

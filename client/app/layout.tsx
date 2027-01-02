@@ -2,7 +2,6 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import Navbar from "@/Components/Navbar";
-import Footer from "@/Components/Footer";
 import AnalyticsTracker from "@/Components/AnalyticsTracker";
 import "./globals.css";
 
@@ -34,7 +33,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </Suspense>
         <Navbar />
         <main className="flex-1">{children}</main>
-        <Footer />
+        <div className="w-full py-2.5 text-center text-[11px] font-medium text-[#7C6A5C] sm:py-3 sm:text-xs">
+          xavier_insight 2026
+        </div>
       </body>
     </html>
   );
